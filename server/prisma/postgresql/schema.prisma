@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ShopOwner {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String
+  createdAt    DateTime @default(now())
+  shops        Shop[]
+}
+
+model Shop {
+  id           String                 @id @default(cuid())
+  ownerId      String?
+  name         String
+  slug         String                 @unique
+  phone        String?
+  address      String?
+  locationUrl  String?
+  createdAt    DateTime               @default(now())
+  owner        ShopOwner?             @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  barbers      Barber[]
+  memberships  BarberShopMembership[]
+  appointments Appointment[]
+
+  @@index([ownerId])
+}
+
+model Barber {
+  id           String                 @id @default(cuid())
+  shopId       String?
+  name         String
+  email        String                 @unique
+  passwordHash String
+  phone        String
+  shopName     String
+  slug         String                 @unique
+  slotMinutes  Int                    @default(30)
+  createdAt    DateTime               @default(now())
+  shop         Shop?                  @relation(fields: [shopId], references: [id], onDelete: SetNull)
+  memberships  BarberShopMembership[]
+  bookingMutex BarberBookingMutex?
+  workingHours WorkingHours[]
+  services     Service[]
+  blockedSlots BlockedSlot[]
+  appointments Appointment[]
+
+  @@index([shopId])
+}
+
+model BarberBookingMutex {
+  barberId String @id
+  revision Int    @default(0)
+  barber   Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+}
+
+model BarberShopMembership {
+  id        String   @id @default(cuid())
+  barberId  String
+  shopId    String
+  status    String   @default("PENDING") // PENDING | APPROVED | DECLINED
+  createdAt DateTime @default(now())
+
+  barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([barberId, shopId])
+  @@index([shopId, status])
+}
+
+model WorkingHours {
+  id        String  @id @default(cuid())
+  barberId  String
+  weekday   Int // 0 = Sunday .. 6 = Saturday
+  startTime String // "HH:mm" in Africa/Algiers
+  endTime   String // "HH:mm" in Africa/Algiers
+  isOff     Boolean @default(false)
+
+  barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@unique([barberId, weekday])
+}
+
+model Service {
+  id              String        @id @default(cuid())
+  barberId        String
+  name            String
+  durationMinutes Int
+  price           Int
+  isActive        Boolean       @default(true)
+  appointments    Appointment[]
+
+  barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([barberId])
+}
+
+model BlockedSlot {
+  id       String   @id @default(cuid())
+  barberId String
+  start    DateTime
+  end      DateTime
+  reason   String?
+
+  barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([barberId, start])
+}
+
+model Appointment {
+  id              String   @id @default(cuid())
+  barberId        String
+  shopId          String?
+  serviceId       String
+  clientName      String
+  clientPhone     String
+  start           DateTime
+  end             DateTime
+  status          String   @default("PENDING") // PENDING | CONFIRMED | DECLINED | CANCELLED | EXPIRED
+  statusTokenHash String?
+  note            String?
+  createdAt       DateTime @default(now())
+
+  barber  Barber  @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  shop    Shop?   @relation(fields: [shopId], references: [id], onDelete: SetNull)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([barberId, start])
+  @@index([shopId])
+}
