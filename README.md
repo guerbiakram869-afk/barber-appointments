@@ -91,7 +91,7 @@ The client can also be deployed separately as a Cloudflare Pages site, with the 
 
 On Render, create a Web Service from the same repository. Use:
 
-- **Build Command:** `npm install --include=dev && npm --workspace=server run db:generate:postgres && npm --workspace=server run build`
+- **Build Command:** `npm install --include=dev && npm --workspace=server run db:generate:postgres && npm --workspace=server run build && npm --workspace=server run db:migrate:postgres`
 - **Start Command:** `npm start`
 - **Health Check Path:** `/api/health`
 
@@ -142,7 +142,7 @@ The test setup resets its target database. Never point `TEST_DATABASE_URL` at pr
 2. Create a **Web Service** connected to your repository:
    - **Build Command:**
      ```bash
-     npm install --include=dev && npm --workspace=server run db:generate:postgres && npm run build
+     npm install --include=dev && npm --workspace=server run db:generate:postgres && npm run build && npm --workspace=server run db:migrate:postgres
      ```
    - **Pre-Deploy Command** (paid plans): `npm --workspace=server run db:migrate:postgres`
    - If your plan does not support a pre-deploy command, append `&& npm --workspace=server run db:migrate:postgres` to the Build Command.
@@ -164,7 +164,7 @@ The test setup resets its target database. Never point `TEST_DATABASE_URL` at pr
 2. Add your GitHub repo as a service and reference `${{Postgres.DATABASE_URL}}` as `DATABASE_URL`.
 3. Set `NODE_ENV=production`, `TRUST_PROXY_HOPS=1` (adjust to match Railway's proxy chain), `JWT_SECRET`, and `CLIENT_ORIGIN=https://<your-app>.up.railway.app`.
 4. Configure Build & Start commands:
-   - **Build:** `npm install --include=dev && npm --workspace=server run db:generate:postgres && npm run build`
+   - **Build:** `npm install --include=dev && npm --workspace=server run db:generate:postgres && npm run build && npm --workspace=server run db:migrate:postgres`
    - **Pre-deploy:** `npm --workspace=server run db:migrate:postgres`
    - **Start:** `npm start`
 

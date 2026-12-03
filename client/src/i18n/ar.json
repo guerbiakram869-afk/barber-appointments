@@ -22,6 +22,8 @@
     "barberButton": "بوابة الحلاق",
     "ownerButton": "بوابة صاحب الصالون",
     "registerButton": "تسجيل صالون جديد",
+    "qrTitle": "شارك BarberBook",
+    "qrSubtitle": "امسح هذا الرمز لفتح موقع الحجز.",
     "shopsTitle": "صالونات الحلاقة المسجلة",
     "shopsSubtitle": "اختر الصالون أو الحلاق مباشرة لعرض الأيام والأوقات الفارغة في تقويمه.",
     "barbersCount_one": "حلاق واحد",

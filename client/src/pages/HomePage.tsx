@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ExternalLink, MapPin, Store, User } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client';
@@ -9,6 +10,7 @@ import { getShopMapHref } from '../utils/location';
 
 export function HomePage() {
   const { t } = useTranslation();
+  const websiteUrl = new URL('/', window.location.origin).toString();
 
   const shopsQuery = useQuery({
     queryKey: ['public', 'shops'],
@@ -20,6 +22,17 @@ export function HomePage() {
   return (
     <div className="space-y-8 py-4 sm:py-6">
       <MyBookingsSection />
+
+      <section className="flex items-center justify-between gap-5 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold text-stone-900">{t('home.qrTitle')}</h2>
+          <p className="mt-1 text-sm text-stone-600">{t('home.qrSubtitle')}</p>
+          <p className="mt-2 truncate text-xs font-medium text-amber-700">{new URL(websiteUrl).host}</p>
+        </div>
+        <div className="shrink-0 rounded-xl border border-stone-100 bg-white p-2">
+          <QRCodeSVG value={websiteUrl} size={112} level="M" includeMargin title={t('home.qrTitle')} />
+        </div>
+      </section>
 
       {/* Registered Barbershops Directory */}
       <section className="space-y-4">
