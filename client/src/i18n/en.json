@@ -22,8 +22,6 @@
     "barberButton": "Barber Portal (Login / Join)",
     "ownerButton": "Shop Owner Portal",
     "registerButton": "Register Your Barbershop",
-    "qrTitle": "Share BarberBook",
-    "qrSubtitle": "Scan this code to open the booking website.",
     "shopsTitle": "Registered Barbershops",
     "shopsSubtitle": "Pick a barbershop or select a barber directly to see empty dates and hours.",
     "barbersCount_one": "{{count}} barber",

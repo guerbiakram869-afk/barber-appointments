@@ -22,8 +22,6 @@
     "barberButton": "Espace Barbier",
     "ownerButton": "Espace Propriétaire",
     "registerButton": "Inscrire votre salon",
-    "qrTitle": "Partager BarberBook",
-    "qrSubtitle": "Scannez ce code pour ouvrir le site de réservation.",
     "shopsTitle": "Salons inscrits",
     "shopsSubtitle": "Choisissez un salon ou un barbier pour voir directement ses dates et heures libres.",
     "barbersCount_one": "{{count}} barbier",
