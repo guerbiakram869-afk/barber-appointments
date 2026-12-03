@@ -87,7 +87,7 @@ This project supports **single-service deployment** (Express serves both `/api/*
 
 ### Cloudflare Pages frontend + Render API
 
-The client can also be deployed separately as a Cloudflare Pages static site, with the API on Render. The Pages build uses the repository root as its root directory, `npm install && npm --workspace=client run build` as its build command, and `client/dist` as its output directory. Set the build environment variable `VITE_API_BASE_URL` to the public Render API origin (for example, `https://barber-api.onrender.com`, with no trailing slash).
+The client can also be deployed separately as a Cloudflare Pages site, with the API on Render. The Pages build uses the repository root as its root directory, `npm install && npm --workspace=client run build` as its build command, and `client/dist` as its output directory. The `functions/api/[[path]].js` Pages Function forwards `/api/*` requests to Render, so leave `VITE_API_BASE_URL` unset. Add `API_ORIGIN` to the Pages project's production environment variables with the Render API origin (for example, `https://barberbook-api.onrender.com`, with no trailing slash).
 
 On Render, create a Web Service from the same repository. Use:
 
@@ -101,12 +101,12 @@ Set these Render environment variables:
 - `DATABASE_URL=<Neon pooled connection URL>`
 - `DATABASE_URL_UNPOOLED=<Neon direct connection URL>` (used by Prisma migrations)
 - `JWT_SECRET=<unique random secret of at least 32 characters>`
-- `CLIENT_ORIGIN=https://<your-frontend-domain>` (exact Cloudflare Pages or custom domain origin)
+- `CLIENT_ORIGIN=https://<your-pages-project>.pages.dev` (exact Cloudflare Pages origin; update this if you later add a custom frontend domain)
 - `TRUST_PROXY_HOPS=1`
 
-Deploy the API, copy its public origin into Cloudflare Pages as `VITE_API_BASE_URL`, and deploy the Pages site. Apply database migrations before sending production traffic by running `npm --workspace=server run db:migrate:postgres` from a trusted local environment with both Neon URLs configured, or with Render's Pre-Deploy Command on a plan that supports it. Do not run the demo seed in production.
+Deploy the API, add its public origin in Cloudflare Pages as `API_ORIGIN`, and deploy the Pages site. Apply database migrations before sending production traffic by running `npm --workspace=server run db:migrate:postgres` from a trusted local environment with both Neon URLs configured, or with Render's Pre-Deploy Command on a plan that supports it. Do not run the demo seed in production.
 
-**Authentication domain requirement:** the app uses secure `SameSite=Lax` cookies. Use custom domains under the same parent domain for the frontend and API (for example, `book.example.com` and `api.example.com`) so browsers send the login cookies on API requests. The default `pages.dev` and `onrender.com` domains are different sites and are not a reliable setup for cookie-based login. Set `CLIENT_ORIGIN` to the exact frontend origin, including `https://` and no path.
+**Authentication:** the Pages Function proxies API calls through the frontend origin, allowing the app's secure `SameSite=Lax` login cookies to work on the default `pages.dev` domain. Set `CLIENT_ORIGIN` to that exact Pages origin, including `https://` and no path.
 
 The Cloudflare Pages `_redirects` file sends client-side routes back to `index.html`, so direct links such as `/shop/...` continue to work after refresh. The frontend is static and stays responsive while a free Render API is asleep; API requests still wait for Render to wake the backend.
 
